@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Case Details - {{ court_system or "Court-Data Fetcher" }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+      .case-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+      }
+      .info-card {
+        border-left: 4px solid #007bff;
+        background: #f8f9fa;
+      }
+      .status-badge {
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+      }
+      .date-highlight {
+        background: linear-gradient(45deg, #28a745, #20c997);
+        color: white;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        text-align: center;
+      }
+      .party-card {
+        transition: transform 0.2s;
+      }
+      .party-card:hover {
+        transform: translateY(-2px);
+      }
+      .action-buttons .btn {
+        margin: 0.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}">
+          <i class="bi bi-bank me-2"></i>Court-Data Fetcher
+        </a>
+        <div class="navbar-nav ms-auto">
+          <a class="nav-link" href="{{ url_for('index') }}">
+            <i class="bi bi-arrow-left me-1"></i>New Search
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Case Header -->
+    <section class="case-header">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <h1 class="display-6 fw-bold mb-2">
+              <i class="bi bi-file-text me-3"></i>{{ case_type }} {{ case_number }}/{{ filing_year }}
+            </h1>
+            <p class="lead mb-0">
+              <i class="bi bi-building me-2"></i>{{ court_system or "Court System" }}
+            </p>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <div class="d-inline-block">
+              {% if court_system == "Delhi High Court" %}
+                <span class="badge bg-danger status-badge">
+                  <i class="bi bi-shield-check me-1"></i>Live Data
+                </span>
+              {% else %}
+                <span class="badge bg-primary status-badge">
+                  <i class="bi bi-database me-1"></i>eCourts Data
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container py-5">
+      <!-- Case Overview -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card shadow-sm info-card">
+            <div class="card-header bg-white">
+              <h5 class="mb-0">
+                <i class="bi bi-info-circle text-primary me-2"></i>Case Overview
+              </h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-3 mb-3">
+                  <div class="text-center">
+                    <i class="bi bi-tag-fill text-primary mb-2" style="font-size: 1.5rem;"></i>
+                    <h6 class="fw-bold">Case Type</h6>
+                    <p class="mb-0">{{ case_type }}</p>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="text-center">
+                    <i class="bi bi-hash text-success mb-2" style="font-size: 1.5rem;"></i>
+                    <h6 class="fw-bold">Case Number</h6>
+                    <p class="mb-0">{{ case_number }}</p>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="text-center">
+                    <i class="bi bi-calendar-year text-warning mb-2" style="font-size: 1.5rem;"></i>
+                    <h6 class="fw-bold">Filing Year</h6>
+                    <p class="mb-0">{{ filing_year }}</p>
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="text-center">
+                    <i class="bi bi-calendar-event text-info mb-2" style="font-size: 1.5rem;"></i>
+                    <h6 class="fw-bold">Filing Date</h6>
+                    <p class="mb-0">{{ filing_date or '—' }}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parties Information -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card shadow-sm">
+            <div class="card-header bg-light">
+              <h5 class="mb-0">
+                <i class="bi bi-people-fill text-primary me-2"></i>Parties Involved
+              </h5>
+            </div>
+            <div class="card-body">
+              {% if parties %}
+                <div class="row">
+                  {% for party in parties %}
+                  <div class="col-md-6 mb-3">
+                    <div class="card party-card h-100 border-start border-primary border-3">
+                      <div class="card-body">
+                        <div class="d-flex align-items-start">
+                          <div class="me-3">
+                            {% if 'petitioner' in party.lower() or 'appellant' in party.lower() %}
+                              <i class="bi bi-person-fill text-primary" style="font-size: 1.5rem;"></i>
+                            {% else %}
+                              <i class="bi bi-person text-secondary" style="font-size: 1.5rem;"></i>
+                            {% endif %}
+                          </div>
+                          <div class="flex-grow-1">
+                            <p class="mb-0">{{ party }}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <div class="text-center py-4">
+                  <i class="bi bi-info-circle text-muted mb-3" style="font-size: 3rem;"></i>
+                  <h6 class="text-muted">No party information available</h6>
+                  <p class="text-muted mb-0">Party details may not be available for this case or search criteria.</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Important Dates & Actions -->
+      <div class="row mb-4">
+        <div class="col-md-6 mb-3">
+          <div class="card shadow-sm h-100">
+            <div class="card-header bg-light">
+              <h6 class="mb-0">
+                <i class="bi bi-calendar-check text-success me-2"></i>Next Hearing
+              </h6>
+            </div>
+            <div class="card-body">
+              {% if next_hearing_date %}
+                <div class="date-highlight">
+                  <i class="bi bi-calendar-event mb-2" style="font-size: 1.5rem;"></i>
+                  <h5 class="mb-0">{{ next_hearing_date }}</h5>
+                  <small>Next scheduled hearing</small>
+                </div>
+              {% else %}
+                <div class="text-center py-4">
+                  <i class="bi bi-calendar-x text-muted mb-2" style="font-size: 2rem;"></i>
+                  <p class="text-muted mb-0">No hearing date available</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <div class="card shadow-sm h-100">
+            <div class="card-header bg-light">
+              <h6 class="mb-0">
+                <i class="bi bi-file-earmark-pdf text-danger me-2"></i>Documents
+              </h6>
+            </div>
+            <div class="card-body">
+              {% if recent_pdf_link %}
+                <div class="text-center">
+                  <i class="bi bi-file-earmark-pdf text-danger mb-3" style="font-size: 3rem;"></i>
+                  <h6>Case Document Available</h6>
+                  <a class="btn btn-danger" href="{{ recent_pdf_link }}" target="_blank" rel="noopener">
+                    <i class="bi bi-download me-2"></i>Download PDF
+                  </a>
+                </div>
+              {% else %}
+                <div class="text-center py-4">
+                  <i class="bi bi-file-earmark-x text-muted mb-2" style="font-size: 2rem;"></i>
+                  <p class="text-muted mb-0">No documents available</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="row">
+        <div class="col-12">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h6 class="mb-3">
+                <i class="bi bi-gear text-primary me-2"></i>Actions
+              </h6>
+              <div class="action-buttons d-flex flex-wrap">
+                <a href="{{ url_for('index') }}" class="btn btn-primary">
+                  <i class="bi bi-search me-2"></i>New Search
+                </a>
+                <button class="btn btn-outline-secondary" onclick="window.print()">
+                  <i class="bi bi-printer me-2"></i>Print Results
+                </button>
+                <button class="btn btn-outline-info" onclick="copyToClipboard()">
+                  <i class="bi bi-clipboard me-2"></i>Copy Case Details
+                </button>
+                {% if court_system == "Delhi High Court" %}
+                <a href="{{ url_for('fetch_delhi_hc') }}" class="btn btn-outline-success" 
+                   onclick="return confirm('This will perform a new search. Continue?')">
+                  <i class="bi bi-arrow-clockwise me-2"></i>Refresh Data
+                </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="row mt-4">
+        <div class="col-12">
+          <div class="alert alert-light border" role="alert">
+            <div class="d-flex">
+              <div class="me-3">
+                <i class="bi bi-info-circle text-muted"></i>
+              </div>
+              <div>
+                <small class="text-muted">
+                  <strong>Disclaimer:</strong> This information is sourced from official court websites. 
+                  Please verify important details directly with the court. This service is not affiliated with any court system.
+                  {% if court_system == "Delhi High Court" %}
+                  Data is fetched live from Delhi High Court's official website.
+                  {% endif %}
+                </small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function copyToClipboard() {
+        const caseDetails = `
+Case Details:
+Court: {{ court_system or "Court System" }}
+Case Type: {{ case_type }}
+Case Number: {{ case_number }}
+Filing Year: {{ filing_year }}
+Filing Date: {{ filing_date or "Not available" }}
+Next Hearing: {{ next_hearing_date or "Not available" }}
+Parties: {% if parties %}{% for party in parties %}{{ party }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}Not available{% endif %}
+        `.trim();
+
+        navigator.clipboard.writeText(caseDetails).then(function() {
+          // Show success message
+          const toast = document.createElement('div');
+          toast.className = 'toast-container position-fixed top-0 end-0 p-3';
+          toast.innerHTML = `
+            <div class="toast show" role="alert">
+              <div class="toast-body">
+                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                Case details copied to clipboard!
+              </div>
+            </div>
+          `;
+          document.body.appendChild(toast);
+          
+          setTimeout(() => {
+            document.body.removeChild(toast);
+          }, 3000);
+        }, function(err) {
+          alert('Could not copy to clipboard: ' + err);
+        });
+      }
+
+      // Auto-refresh functionality for Delhi HC
+      {% if court_system == "Delhi High Court" %}
+      let refreshTimer;
+      
+      function startAutoRefresh() {
+        const interval = 300000; // 5 minutes
+        refreshTimer = setTimeout(() => {
+          if (confirm('Auto-refresh available. Fetch latest case data?')) {
+            window.location.reload();
+          }
+          startAutoRefresh();
+        }, interval);
+      }
+      
+      // Uncomment to enable auto-refresh
+      // startAutoRefresh();
+      {% endif %}
+    </script>
+  </body>
+</html>
+
+
